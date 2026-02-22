@@ -1,0 +1,89 @@
+{
+  "id": 4,
+  "title": "MongoDB Performance Optimization Tips",
+  "excerpt": "Advanced techniques for optimizing MongoDB queries, indexing strategies, and database design patterns for high-performance applications.",
+  "date": "2024-01-28",
+  "readTime": "9 min read",
+  "category": "Database",
+  "image": "🍃",
+  "slug": "mongodb-performance-optimization",
+  "author": "Aman Jadon",
+  "tags": ["MongoDB", "Database", "Performance", "Optimization"],
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "MongoDB is incredibly powerful, but without proper optimization, performance can degrade quickly as your data grows. Let's explore advanced techniques to keep your database running at peak performance."
+    },
+    {
+      "type": "heading",
+      "text": "Indexing Strategies"
+    },
+    {
+      "type": "paragraph",
+      "text": "Indexes are the most impactful way to improve query performance. However, too many indexes can slow down writes. Here's how to find the right balance:"
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "text": "// Create compound index for common queries\ndb.users.createIndex({ email: 1, status: 1 });\n\n// Create partial index to reduce index size\ndb.orders.createIndex(\n  { createdAt: 1 },\n  { partialFilterExpression: { status: 'pending' } }\n);\n\n// Create text index for search\ndb.posts.createIndex({ title: 'text', content: 'text' });\n\n// Analyze index usage\ndb.users.aggregate([\n  { $indexStats: {} }\n]);"
+    },
+    {
+      "type": "heading",
+      "text": "Query Optimization"
+    },
+    {
+      "type": "paragraph",
+      "text": "Understanding how MongoDB executes queries is crucial. Use explain() to analyze query performance and identify bottlenecks:"
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "text": "// Analyze query execution\ndb.users.find({ age: { $gt: 25 } }).explain('executionStats');\n\n// Use projection to limit returned fields\ndb.users.find(\n  { status: 'active' },\n  { name: 1, email: 1, _id: 0 }\n);\n\n// Avoid $where and $regex on large collections\n// Instead, use indexes and proper operators"
+    },
+    {
+      "type": "heading",
+      "text": "Schema Design Patterns"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Embed data for one-to-few relationships",
+        "Use references for many-to-many relationships",
+        "Denormalize frequently accessed data",
+        "Use the bucket pattern for time-series data",
+        "Implement the subset pattern for large arrays",
+        "Use aggregation pipeline for complex queries"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Connection Pooling"
+    },
+    {
+      "type": "paragraph",
+      "text": "Properly configured connection pools prevent connection exhaustion and improve application performance:"
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "text": "const mongoose = require('mongoose');\n\nmongoose.connect(process.env.MONGODB_URI, {\n  maxPoolSize: 50,\n  minPoolSize: 10,\n  serverSelectionTimeoutMS: 5000,\n  socketTimeoutMS: 45000,\n});\n\nmongoose.connection.on('connected', () => {\n  console.log('MongoDB connected successfully');\n});"
+    },
+    {
+      "type": "heading",
+      "text": "Monitoring and Profiling"
+    },
+    {
+      "type": "paragraph",
+      "text": "Enable database profiling to identify slow queries in production. Use MongoDB Atlas monitoring or set up custom alerting:"
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "text": "// Enable profiling for slow queries (>100ms)\ndb.setProfilingLevel(1, { slowms: 100 });\n\n// View slow queries\ndb.system.profile.find().limit(10).sort({ ts: -1 }).pretty();"
+    },
+    {
+      "type": "paragraph",
+      "text": "Performance optimization is an ongoing process. Monitor your database metrics, analyze slow queries regularly, and adjust your indexes and schema as your application evolves."
+    }
+  ]
+}

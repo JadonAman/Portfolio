@@ -1,0 +1,86 @@
+{
+  "id": 5,
+  "title": "AWS Lambda Serverless Functions Guide",
+  "excerpt": "Build and deploy serverless applications using AWS Lambda, API Gateway, and DynamoDB. Cost-effective and scalable cloud architecture.",
+  "date": "2024-01-20",
+  "readTime": "11 min read",
+  "category": "Cloud",
+  "image": "☁️",
+  "slug": "aws-lambda-serverless",
+  "author": "Aman Jadon",
+  "tags": ["AWS", "Lambda", "Serverless", "Cloud", "API Gateway"],
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "Serverless computing with AWS Lambda eliminates the need to manage servers. You only pay for the compute time you consume, making it incredibly cost-effective for many use cases."
+    },
+    {
+      "type": "heading",
+      "text": "Creating Your First Lambda Function"
+    },
+    {
+      "type": "paragraph",
+      "text": "Lambda functions are event-driven. Here's a simple Node.js Lambda function that processes HTTP requests:"
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "text": "exports.handler = async (event) => {\n  const body = JSON.parse(event.body);\n  \n  try {\n    // Process the request\n    const result = await processData(body);\n    \n    return {\n      statusCode: 200,\n      headers: {\n        'Content-Type': 'application/json',\n        'Access-Control-Allow-Origin': '*'\n      },\n      body: JSON.stringify({\n        success: true,\n        data: result\n      })\n    };\n  } catch (error) {\n    console.error('Error:', error);\n    return {\n      statusCode: 500,\n      body: JSON.stringify({\n        success: false,\n        error: error.message\n      })\n    };\n  }\n};"
+    },
+    {
+      "type": "heading",
+      "text": "API Gateway Integration"
+    },
+    {
+      "type": "paragraph",
+      "text": "API Gateway acts as the front door for your Lambda functions. It handles HTTP routing, authentication, rate limiting, and request transformation."
+    },
+    {
+      "type": "code",
+      "language": "yaml",
+      "text": "# serverless.yml\nservice: my-api\n\nprovider:\n  name: aws\n  runtime: nodejs18.x\n  region: us-east-1\n\nfunctions:\n  createUser:\n    handler: handlers/users.create\n    events:\n      - http:\n          path: users\n          method: post\n          cors: true\n  \n  getUser:\n    handler: handlers/users.get\n    events:\n      - http:\n          path: users/{id}\n          method: get\n          cors: true"
+    },
+    {
+      "type": "heading",
+      "text": "DynamoDB Integration"
+    },
+    {
+      "type": "paragraph",
+      "text": "DynamoDB pairs perfectly with Lambda for serverless data storage. Here's how to interact with DynamoDB from Lambda:"
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "text": "const AWS = require('aws-sdk');\nconst dynamodb = new AWS.DynamoDB.DocumentClient();\n\nexports.handler = async (event) => {\n  const { id, name, email } = JSON.parse(event.body);\n  \n  const params = {\n    TableName: 'Users',\n    Item: {\n      id,\n      name,\n      email,\n      createdAt: new Date().toISOString()\n    }\n  };\n  \n  try {\n    await dynamodb.put(params).promise();\n    return {\n      statusCode: 201,\n      body: JSON.stringify({ success: true })\n    };\n  } catch (error) {\n    return {\n      statusCode: 500,\n      body: JSON.stringify({ error: error.message })\n    };\n  }\n};"
+    },
+    {
+      "type": "heading",
+      "text": "Best Practices"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Keep functions small and focused (single responsibility)",
+        "Reuse connections outside the handler",
+        "Use environment variables for configuration",
+        "Implement proper error handling and logging",
+        "Set appropriate timeout and memory limits",
+        "Use Lambda layers for shared dependencies",
+        "Enable X-Ray tracing for debugging",
+        "Implement dead letter queues for failed invocations"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Cost Optimization"
+    },
+    {
+      "type": "paragraph",
+      "text": "Lambda pricing is based on requests and duration. Optimize your functions to reduce execution time and memory usage. The first 1 million requests per month are free!"
+    },
+    {
+      "type": "paragraph",
+      "text": "Serverless architecture with AWS Lambda enables you to build scalable applications without managing infrastructure. Focus on code, not servers, and scale automatically with demand."
+    }
+  ]
+}

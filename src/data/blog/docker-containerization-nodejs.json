@@ -1,0 +1,71 @@
+{
+  "id": 2,
+  "title": "Docker Containerization for Node.js Apps",
+  "excerpt": "A comprehensive guide to containerizing your Node.js applications with Docker. From Dockerfile creation to multi-stage builds and deployment.",
+  "date": "2024-02-10",
+  "readTime": "10 min read",
+  "category": "DevOps",
+  "image": "🐳",
+  "slug": "docker-containerization-nodejs",
+  "author": "Aman Jadon",
+  "tags": ["Docker", "Node.js", "DevOps", "Containerization"],
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "Docker has revolutionized how we deploy applications. Containerization ensures consistency across development, staging, and production environments. Let's dive into containerizing Node.js applications effectively."
+    },
+    {
+      "type": "heading",
+      "text": "Creating an Optimized Dockerfile"
+    },
+    {
+      "type": "paragraph",
+      "text": "The key to efficient Docker images is using multi-stage builds and minimizing layer size. Here's a production-ready Dockerfile for Node.js applications:"
+    },
+    {
+      "type": "code",
+      "language": "dockerfile",
+      "text": "# Stage 1: Build\nFROM node:18-alpine AS builder\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --only=production\n\n# Stage 2: Runtime\nFROM node:18-alpine\nWORKDIR /app\nCOPY --from=builder /app/node_modules ./node_modules\nCOPY . .\nEXPOSE 3000\nUSER node\nCMD [\"node\", \"server.js\"]"
+    },
+    {
+      "type": "heading",
+      "text": "Docker Compose for Development"
+    },
+    {
+      "type": "paragraph",
+      "text": "Docker Compose simplifies running multiple services together. Here's a setup for Node.js app with MongoDB and Redis:"
+    },
+    {
+      "type": "code",
+      "language": "yaml",
+      "text": "version: '3.8'\nservices:\n  app:\n    build: .\n    ports:\n      - '3000:3000'\n    environment:\n      - NODE_ENV=development\n      - MONGODB_URI=mongodb://mongo:27017/myapp\n      - REDIS_URL=redis://redis:6379\n    volumes:\n      - .:/app\n      - /app/node_modules\n    depends_on:\n      - mongo\n      - redis\n  \n  mongo:\n    image: mongo:6\n    volumes:\n      - mongo-data:/data/db\n  \n  redis:\n    image: redis:alpine\n\nvolumes:\n  mongo-data:"
+    },
+    {
+      "type": "heading",
+      "text": "Best Practices"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Use .dockerignore to exclude unnecessary files",
+        "Leverage layer caching by copying package.json first",
+        "Use multi-stage builds to reduce final image size",
+        "Run containers as non-root user for security",
+        "Use alpine images for smaller footprint",
+        "Set proper health checks for production"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Optimizing Image Size"
+    },
+    {
+      "type": "paragraph",
+      "text": "A typical Node.js Docker image can be reduced from 1GB to less than 100MB using these techniques. Multi-stage builds, alpine base images, and proper .dockerignore configuration are essential."
+    },
+    {
+      "type": "paragraph",
+      "text": "Docker transforms deployment from 'works on my machine' to 'works everywhere'. Master these patterns and you'll deploy with confidence every time."
+    }
+  ]
+}

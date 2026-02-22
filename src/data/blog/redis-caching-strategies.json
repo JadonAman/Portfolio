@@ -1,0 +1,91 @@
+{
+  "id": 6,
+  "title": "Redis Caching Strategies for Web Apps",
+  "excerpt": "Improve application performance with Redis caching. Learn about cache invalidation, TTL strategies, and session management.",
+  "date": "2024-01-15",
+  "readTime": "7 min read",
+  "category": "Backend",
+  "image": "⚡",
+  "slug": "redis-caching-strategies",
+  "author": "Aman Jadon",
+  "tags": ["Redis", "Caching", "Performance", "Backend"],
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "Redis is an in-memory data store that can dramatically improve application performance when used as a cache. Response times can drop from seconds to milliseconds with proper caching strategies."
+    },
+    {
+      "type": "heading",
+      "text": "Setting Up Redis"
+    },
+    {
+      "type": "paragraph",
+      "text": "Getting started with Redis in Node.js is straightforward. Here's a basic setup with connection pooling:"
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "text": "const redis = require('redis');\n\nconst client = redis.createClient({\n  host: process.env.REDIS_HOST || 'localhost',\n  port: process.env.REDIS_PORT || 6379,\n  password: process.env.REDIS_PASSWORD,\n  retry_strategy: (options) => {\n    if (options.total_retry_time > 1000 * 60) {\n      return new Error('Redis connection timeout');\n    }\n    return Math.min(options.attempt * 100, 3000);\n  }\n});\n\nclient.on('connect', () => {\n  console.log('Redis connected successfully');\n});\n\nmodule.exports = client;"
+    },
+    {
+      "type": "heading",
+      "text": "Cache-Aside Pattern"
+    },
+    {
+      "type": "paragraph",
+      "text": "The cache-aside (lazy loading) pattern is the most common caching strategy. Check cache first, fetch from database if missing, then populate cache:"
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "text": "async function getUser(userId) {\n  const cacheKey = `user:${userId}`;\n  \n  // Try to get from cache\n  const cached = await client.get(cacheKey);\n  if (cached) {\n    return JSON.parse(cached);\n  }\n  \n  // Fetch from database\n  const user = await User.findById(userId);\n  \n  // Store in cache with 1 hour TTL\n  await client.setex(cacheKey, 3600, JSON.stringify(user));\n  \n  return user;\n}"
+    },
+    {
+      "type": "heading",
+      "text": "Cache Invalidation"
+    },
+    {
+      "type": "paragraph",
+      "text": "The hardest part of caching is knowing when to invalidate. Here are common strategies:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Time-based expiration (TTL) - simplest but may serve stale data",
+        "Explicit invalidation - invalidate on updates/deletes",
+        "Write-through cache - update cache on every write",
+        "Cache tags - group related cache entries for bulk invalidation"
+      ]
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "text": "async function updateUser(userId, data) {\n  // Update database\n  const user = await User.findByIdAndUpdate(userId, data, { new: true });\n  \n  // Invalidate cache\n  await client.del(`user:${userId}`);\n  \n  // Or update cache directly (write-through)\n  await client.setex(`user:${userId}`, 3600, JSON.stringify(user));\n  \n  return user;\n}"
+    },
+    {
+      "type": "heading",
+      "text": "Session Management"
+    },
+    {
+      "type": "paragraph",
+      "text": "Redis excels at session storage. It's fast, automatically handles expiration, and can be shared across multiple servers:"
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "text": "const session = require('express-session');\nconst RedisStore = require('connect-redis')(session);\n\napp.use(session({\n  store: new RedisStore({ client }),\n  secret: process.env.SESSION_SECRET,\n  resave: false,\n  saveUninitialized: false,\n  cookie: {\n    secure: process.env.NODE_ENV === 'production',\n    maxAge: 1000 * 60 * 60 * 24 // 24 hours\n  }\n}));"
+    },
+    {
+      "type": "heading",
+      "text": "Advanced Patterns"
+    },
+    {
+      "type": "paragraph",
+      "text": "Redis offers powerful data structures beyond simple key-value pairs. Use sorted sets for leaderboards, lists for queues, and pub/sub for real-time features."
+    },
+    {
+      "type": "paragraph",
+      "text": "Implementing Redis caching can reduce database load by 80-90% and improve response times significantly. Start with high-traffic endpoints and expand coverage as needed."
+    }
+  ]
+}

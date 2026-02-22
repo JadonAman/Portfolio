@@ -1,0 +1,71 @@
+{
+  "id": 1,
+  "title": "Building RESTful APIs with Node.js and Express",
+  "excerpt": "Learn how to create robust and scalable RESTful APIs using Node.js, Express, and MongoDB. Best practices for authentication, error handling, and API design.",
+  "date": "2024-02-15",
+  "readTime": "8 min read",
+  "category": "Backend",
+  "image": "🚀",
+  "slug": "building-restful-apis-nodejs",
+  "author": "Aman Jadon",
+  "tags": ["Node.js", "Express", "MongoDB", "REST API"],
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "RESTful APIs are the backbone of modern web applications. In this comprehensive guide, we'll explore how to build scalable and maintainable REST APIs using Node.js and Express."
+    },
+    {
+      "type": "heading",
+      "text": "Why Node.js for APIs?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Node.js has become the go-to choice for building APIs due to its non-blocking I/O model, vast ecosystem, and JavaScript everywhere approach. With Express.js, we can quickly set up robust API endpoints with minimal boilerplate."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "text": "const express = require('express');\nconst app = express();\n\napp.use(express.json());\n\napp.get('/api/users', async (req, res) => {\n  try {\n    const users = await User.find();\n    res.json({ success: true, data: users });\n  } catch (error) {\n    res.status(500).json({ success: false, error: error.message });\n  }\n});\n\napp.listen(3000, () => console.log('Server running on port 3000'));"
+    },
+    {
+      "type": "heading",
+      "text": "Best Practices"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Use proper HTTP methods (GET, POST, PUT, DELETE)",
+        "Implement comprehensive error handling",
+        "Validate input data using middleware",
+        "Use environment variables for configuration",
+        "Implement rate limiting and security headers",
+        "Write comprehensive API documentation"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Authentication with JWT"
+    },
+    {
+      "type": "paragraph",
+      "text": "Securing your API is crucial. JSON Web Tokens (JWT) provide a stateless authentication mechanism that scales well with RESTful architectures."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "text": "const jwt = require('jsonwebtoken');\n\nconst generateToken = (user) => {\n  return jwt.sign(\n    { id: user._id, email: user.email },\n    process.env.JWT_SECRET,\n    { expiresIn: '7d' }\n  );\n};\n\nconst verifyToken = (req, res, next) => {\n  const token = req.headers.authorization?.split(' ')[1];\n  if (!token) return res.status(401).json({ error: 'Unauthorized' });\n  \n  try {\n    const decoded = jwt.verify(token, process.env.JWT_SECRET);\n    req.user = decoded;\n    next();\n  } catch (error) {\n    res.status(401).json({ error: 'Invalid token' });\n  }\n};"
+    },
+    {
+      "type": "heading",
+      "text": "Database Integration"
+    },
+    {
+      "type": "paragraph",
+      "text": "MongoDB pairs perfectly with Node.js through Mongoose ODM. Here's how to set up a clean database connection with error handling and connection pooling."
+    },
+    {
+      "type": "paragraph",
+      "text": "By following these patterns, you'll build APIs that are maintainable, secure, and scalable. Remember to always validate inputs, handle errors gracefully, and document your endpoints thoroughly."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": 3,
+  "title": "CI/CD Pipeline with Jenkins and GitHub",
+  "excerpt": "Set up automated deployment pipelines using Jenkins, GitHub webhooks, and AWS. Streamline your development workflow with continuous integration.",
+  "date": "2024-02-05",
+  "readTime": "12 min read",
+  "category": "DevOps",
+  "image": "⚙️",
+  "slug": "cicd-jenkins-github",
+  "author": "Aman Jadon",
+  "tags": ["Jenkins", "CI/CD", "GitHub", "Automation", "AWS"],
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "Continuous Integration and Continuous Deployment (CI/CD) pipelines are essential for modern software development. They automate testing, building, and deployment, reducing manual errors and accelerating delivery."
+    },
+    {
+      "type": "heading",
+      "text": "Setting Up Jenkins"
+    },
+    {
+      "type": "paragraph",
+      "text": "Jenkins is a powerful automation server that can orchestrate your entire CI/CD workflow. First, let's set up Jenkins with Docker for easy management:"
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "text": "docker run -d \\\n  --name jenkins \\\n  -p 8080:8080 \\\n  -p 50000:50000 \\\n  -v jenkins_home:/var/jenkins_home \\\n  jenkins/jenkins:lts"
+    },
+    {
+      "type": "heading",
+      "text": "Jenkinsfile Pipeline"
+    },
+    {
+      "type": "paragraph",
+      "text": "Define your pipeline as code using a Jenkinsfile. This ensures version control and reproducibility:"
+    },
+    {
+      "type": "code",
+      "language": "groovy",
+      "text": "pipeline {\n  agent any\n  \n  stages {\n    stage('Checkout') {\n      steps {\n        git branch: 'main', url: 'https://github.com/yourusername/your-repo.git'\n      }\n    }\n    \n    stage('Install Dependencies') {\n      steps {\n        sh 'npm ci'\n      }\n    }\n    \n    stage('Run Tests') {\n      steps {\n        sh 'npm test'\n      }\n    }\n    \n    stage('Build') {\n      steps {\n        sh 'npm run build'\n      }\n    }\n    \n    stage('Deploy') {\n      steps {\n        sh './deploy.sh'\n      }\n    }\n  }\n  \n  post {\n    success {\n      echo 'Pipeline succeeded!'\n    }\n    failure {\n      echo 'Pipeline failed!'\n    }\n  }\n}"
+    },
+    {
+      "type": "heading",
+      "text": "GitHub Webhooks Integration"
+    },
+    {
+      "type": "paragraph",
+      "text": "Configure GitHub webhooks to trigger Jenkins builds automatically on every push or pull request. This creates a seamless feedback loop for your team."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Go to your GitHub repository settings",
+        "Navigate to Webhooks → Add webhook",
+        "Set payload URL to your Jenkins server",
+        "Select events: Push, Pull Request",
+        "Save and test the webhook"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "AWS Deployment"
+    },
+    {
+      "type": "paragraph",
+      "text": "The final stage deploys your application to AWS. You can use EC2, ECS, or Lambda depending on your architecture. Here's an example deployment script:"
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "text": "#!/bin/bash\nset -e\n\necho 'Building Docker image...'\ndocker build -t myapp:$BUILD_NUMBER .\n\necho 'Pushing to ECR...'\naws ecr get-login-password | docker login --username AWS --password-stdin $ECR_REGISTRY\ndocker tag myapp:$BUILD_NUMBER $ECR_REGISTRY/myapp:latest\ndocker push $ECR_REGISTRY/myapp:latest\n\necho 'Updating ECS service...'\naws ecs update-service --cluster production --service myapp --force-new-deployment"
+    },
+    {
+      "type": "paragraph",
+      "text": "With a properly configured CI/CD pipeline, you can deploy multiple times a day with confidence. Automated testing catches bugs early, and automated deployment eliminates manual errors."
+    }
+  ]
+}
